@@ -60,7 +60,7 @@ My answers, for comparison:
 | 2 | Versioning | `status`/`effective_date` filters; superseded text stays **indexed** but is filtered by default so a stale threshold cannot be cited; `superseded_citations` is a gate metric that must be 0 |
 | 3 | Scoping | metadata filter **before** scoring: wrong-jurisdiction text is not "less relevant", it is inapplicable |
 | 4 | Numeric thresholds | extract facts into typed values and evaluate in code (`config/rules.yaml`). A model that is asked to do date arithmetic will be confidently wrong |
-| 5 | Qualitative obligations | retrieval + model judgement, but the clause is *deliberately not encoded as a rule* — see `rules.yaml`, DSH-4.2, and Lab 5's "what not to encode" |
+| 5 | Qualitative obligations | retrieval + model judgement, but the clause is *deliberately not encoded as a rule* — see `rules.yaml`, DSH-4.2, and Lab 4's "what not to encode" |
 | 6 | Precedent | retrieve 3 similar cases for quantum/calibration, never as authority for a breach; `regulator_notified` on a precedent is **not** a routing trigger (measured: it made review flagging fire on 62% of ordinary cases) |
 | 7 | Guidance vs obligation | `binding`/`is_guidance` metadata; the guardrail refuses a violation finding whose clause is guidance, while retrieval still returns it (OPS-2.7 is a live trap for you, not a bug) |
 | 8 | Vocabulary gap | hybrid retrieval (BM25 + dense) + query expansion, and a third query view written *in policy language* by the rule engine |
@@ -137,5 +137,5 @@ Half a page, in your own words:
 - one thing you would change if the corpus were 100x bigger, and what breaks first
 - one thing you would change if the regulator demanded 100% recall, and what it costs
 
-Keep it. Lab 5 asks you to defend it against measured numbers, and `docs/06` is a worked
+Keep it. Lab 4 asks you to defend it against measured numbers, and `docs/06` is a worked
 example of the same argument.
