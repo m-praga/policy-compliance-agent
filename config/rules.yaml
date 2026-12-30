@@ -1,0 +1,338 @@
+# ---------------------------------------------------------------------------
+# Deterministic control checks. This file is the reason the agent can be trusted:
+# anything expressible as a threshold comparison is decided by CODE, not by the
+# model. The model's job is to interpret ambiguity, not to do arithmetic.
+#
+# Each rule maps a normalised fact (see pca/ingest/facts.py) to a clause breach.
+# Ops: > >= < <= == != in exists missing is_true is_false between
+# ---------------------------------------------------------------------------
+
+facts_catalog:
+  ack_days:                  {type: int,   unit: business_days, desc: business days from claim receipt to written acknowledgement}
+  decision_days:             {type: int,   unit: calendar_days, desc: calendar days from complete proof-of-loss to coverage decision}
+  payment_days:              {type: int,   unit: calendar_days, desc: calendar days from settlement approval to payment}
+  claimed_amount_usd:        {type: float, unit: usd}
+  paid_amount_usd:           {type: float, unit: usd}
+  free_look_days_offered:    {type: int,   unit: calendar_days, desc: free-look period actually offered to the customer}
+  disclosure_signed_before_inception: {type: bool, desc: proposal form signed/dated before policy inception}
+  preexisting_excluded_without_notice: {type: bool}
+  kyc_documents_complete:    {type: bool}
+  source_of_funds_evidenced: {type: bool}
+  str_filed_within_days:     {type: int,   unit: calendar_days, desc: days from suspicion formed to STR filed (blank = never filed)}
+  str_filed:                 {type: bool}
+  sanction_screen_done:      {type: bool}
+  pep_screen_done:           {type: bool}
+  third_party_payer_declared: {type: bool}
+  data_shared_with_unauthorised_recipient: {type: bool}
+  breach_notification_days:  {type: int,   unit: calendar_days}
+  consent_on_file:           {type: bool}
+  retention_days_over_limit: {type: int,   unit: calendar_days}
+  suitability_form_on_file:  {type: bool}
+  risk_profile_mismatch:     {type: bool}
+  sales_target_disclosed:    {type: bool}
+  advice_documented:         {type: bool}
+  complaint_ack_days:        {type: int,   unit: business_days}
+  complaint_response_days:   {type: int,   unit: business_days, desc: business days from complaint receipt to substantive reply}
+  commission_clawback_pct:   {type: float, unit: percent}
+  checkin_call_days:         {type: int,   unit: calendar_days, desc: days from inception to the post-sale quality check-in call}
+  qa_sample_record_on_file:  {type: bool,  desc: the file appears in the new-business QA sample register with a completed record}
+  cancellation_notice_days:  {type: int,   unit: calendar_days}
+  premium_refund_days:       {type: int,   unit: calendar_days}
+  exclusion_cited_in_denial: {type: bool, desc: denial letter quotes a specific clause id}
+  sublimit_ignored:          {type: bool}
+  subrogation_assessment_done: {type: bool}
+  recovery_attempted:        {type: bool}
+  good_practice_payment_used_beyond_limit: {type: bool}
+
+rules:
+  # ---------------- claims handling ----------------
+  - rule_id: R-CLM-001
+    clause: CLM-3.1
+    policy_id: POL-CLM-002
+    when: {fact: ack_days, op: ">", value: 2}
+    severity: major
+    weight: 1.0
+    rationale: "Claim acknowledged {ack_days} business days after receipt (limit: 2)."
+    tags: [timeliness, customer_outcome]
+  - rule_id: R-CLM-002
+    clause: CLM-3.4
+    policy_id: POL-CLM-002
+    when: {fact: decision_days, op: ">", value: 15}
+    severity: major
+    weight: 1.0
+    rationale: "Coverage decision {decision_days} calendar days after complete proof of loss (limit: 15)."
+    tags: [timeliness]
+  - rule_id: R-CLM-003
+    clause: CLM-3.5
+    policy_id: POL-CLM-002
+    when: {fact: payment_days, op: ">", value: 10}
+    severity: major
+    weight: 1.2
+    rationale: "Settlement paid {payment_days} calendar days after approval (limit: 10)."
+    tags: [timeliness, financial_harm]
+  - rule_id: R-CLM-004
+    clause: CLM-4.2
+    policy_id: POL-CLM-002
+    when: {fact: exclusion_cited_in_denial, op: is_false}
+    severity: critical
+    weight: 1.6
+    rationale: "Declining/repudiation letter did not cite a specific policy clause."
+    tags: [transparency, regulatory]
+  - rule_id: R-CLM-005
+    clause: CLM-5.1
+    policy_id: POL-CLM-002
+    when: {fact: sublimit_ignored, op: is_true}
+    severity: critical
+    weight: 1.5
+    rationale: "Settlement exceeded an applicable sub-limit without documented authority."
+    tags: [financial_control, authority]
+  - rule_id: R-CLM-006
+    clause: CLM-6.3
+    policy_id: POL-CLM-002
+    when:
+      fact: subrogation_assessment_done
+      op: is_false
+      and: [{fact: paid_amount_usd, op: ">", value: 5000}]
+    severity: minor
+    weight: 0.6
+    rationale: "No subrogation/recovery assessment for a payout above USD 5,000."
+    tags: [financial_control]
+
+  # ---------------- sales & underwriting ----------------
+  - rule_id: R-SUW-001
+    clause: SUW-2.1
+    policy_id: POL-SUW-001
+    when: {fact: disclosure_signed_before_inception, op: is_false}
+    severity: critical
+    weight: 1.6
+    rationale: "Policy incepted without a signed and dated proposal/declaration form."
+    tags: [documentation, regulatory]
+  - rule_id: R-SUW-002
+    clause: SUW-3.3
+    policy_id: POL-SUW-001
+    when: {fact: free_look_days_offered, op: "<", value: 14}
+    severity: major
+    weight: 1.1
+    rationale: "Free-look period offered was {free_look_days_offered} calendar days (minimum: 14)."
+    tags: [customer_outcome, disclosure]
+  - rule_id: R-SUW-003
+    clause: SUW-4.4
+    policy_id: POL-SUW-001
+    when: {fact: preexisting_excluded_without_notice, op: is_true}
+    severity: critical
+    weight: 1.5
+    rationale: "Pre-existing condition exclusion/moratorium applied without written notice at inception."
+    tags: [transparency, financial_harm]
+  - rule_id: R-SUW-004
+    clause: SUW-5.2
+    policy_id: POL-SUW-001
+    when: {fact: cancellation_notice_days, op: "<", value: 14}
+    severity: major
+    weight: 1.0
+    rationale: "Cancellation/non-renewal notice given {cancellation_notice_days} calendar days before effective date (minimum: 14)."
+    tags: [customer_outcome]
+  - rule_id: R-SUW-005
+    clause: SUW-5.4
+    policy_id: POL-SUW-001
+    when: {fact: premium_refund_days, op: ">", value: 14}
+    severity: minor
+    weight: 0.8
+    rationale: "Premium refund paid {premium_refund_days} calendar days after cancellation (limit: 14)."
+    tags: [timeliness, financial_harm]
+  # Added after the first eval run, which missed EVAL-2026-07 completely. A golden case can only be
+  # found by a rule if the rule exists, the fact is extractable, and the clause is retrievable — and
+  # this rule did not exist at all, so the case was unreachable no matter how good the retrieval was.
+  # Assurance controls are easy to leave out of a rules file because they never hurt a customer
+  # directly; that is exactly why their absence shows up as a silent miss rather than a wrong answer.
+  - rule_id: R-SUW-006
+    clause: SUW-6.1
+    policy_id: POL-SUW-001
+    when: {fact: qa_sample_record_on_file, op: is_false}
+    severity: minor
+    weight: 0.6
+    rationale: "New-business file has no QA sample record, so the SUW-6.1 sampling control cannot be evidenced."
+    tags: [assurance, documentation]
+
+  # ---------------- AML / KYC ----------------
+  - rule_id: R-AML-001
+    clause: AML-2.1
+    policy_id: POL-AML-003
+    when: {fact: kyc_documents_complete, op: is_false}
+    severity: critical
+    weight: 1.8
+    rationale: "Customer due diligence documentation incomplete at onboarding/payout."
+    tags: [financial_crime, regulatory]
+  - rule_id: R-AML-002
+    clause: AML-2.4
+    policy_id: POL-AML-003
+    when:
+      fact: source_of_funds_evidenced
+      op: is_false
+      and: [{fact: claimed_amount_usd, op: ">=", value: 20000}]
+    severity: critical
+    weight: 1.7
+    rationale: "Transaction of USD {claimed_amount_usd} without documented source-of-funds check."
+    tags: [financial_crime, threshold]
+  - rule_id: R-AML-003
+    clause: AML-4.1
+    policy_id: POL-AML-003
+    when: {fact: str_filed, op: is_false}
+    severity: critical
+    weight: 2.0
+    rationale: "Red flags present but no suspicious transaction report filed."
+    tags: [financial_crime, regulatory]
+  - rule_id: R-AML-004
+    clause: AML-4.2
+    policy_id: POL-AML-003
+    when: {fact: str_filed_within_days, op: ">", value: 15}
+    severity: major
+    weight: 1.2
+    rationale: "STR filed {str_filed_within_days} calendar days after suspicion arose (limit: 15)."
+    tags: [financial_crime, timeliness]
+  - rule_id: R-AML-005
+    clause: AML-3.2
+    policy_id: POL-AML-003
+    when: {fact: sanction_screen_done, op: is_false}
+    severity: critical
+    weight: 1.9
+    rationale: "No sanctions/PEP screening record for a counterparty in scope."
+    tags: [financial_crime, screening]
+  - rule_id: R-AML-006
+    clause: AML-5.3
+    policy_id: POL-AML-003
+    when: {fact: third_party_payer_declared, op: is_false}
+    severity: major
+    weight: 1.1
+    rationale: "Payment to/from a third party without documented rationale and approval."
+    tags: [financial_crime, authority]
+
+  # ---------------- data privacy ----------------
+  - rule_id: R-PRV-001
+    clause: PRV-2.2
+    policy_id: POL-PRV-004
+    when: {fact: data_shared_with_unauthorised_recipient, op: is_true}
+    severity: critical
+    weight: 1.8
+    rationale: "Personal data disclosed to a recipient outside the permitted purpose/consent."
+    tags: [privacy, regulatory]
+  - rule_id: R-PRV-002
+    clause: PRV-3.1
+    policy_id: POL-PRV-004
+    when: {fact: consent_on_file, op: is_false}
+    severity: major
+    weight: 1.2
+    rationale: "No record of consent (or other lawful basis) for the disclosed use."
+    tags: [privacy, documentation]
+  - rule_id: R-PRV-003
+    clause: PRV-4.3
+    policy_id: POL-PRV-004
+    when: {fact: breach_notification_days, op: ">=", value: 3}
+    severity: critical
+    weight: 1.6
+    rationale: "Notifiable data breach escalated {breach_notification_days} calendar days after discovery (limit: 3)."
+    tags: [privacy, regulatory, timeliness]
+  - rule_id: R-PRV-004
+    clause: PRV-5.2
+    policy_id: POL-PRV-004
+    when: {fact: retention_days_over_limit, op: ">", value: 0}
+    severity: minor
+    weight: 0.7
+    rationale: "Records retained {retention_days_over_limit} days past the retention schedule."
+    tags: [privacy, retention]
+
+  # ---------------- suitability / advice ----------------
+  - rule_id: R-ADV-001
+    clause: ADV-2.1
+    policy_id: POL-ADV-005
+    when: {fact: suitability_form_on_file, op: is_false}
+    severity: critical
+    weight: 1.8
+    rationale: "No completed fact-find/suitability assessment for an advisory sale."
+    tags: [conduct, regulatory]
+  - rule_id: R-ADV-002
+    clause: ADV-2.3
+    policy_id: POL-ADV-005
+    when: {fact: risk_profile_mismatch, op: is_true}
+    severity: critical
+    weight: 1.6
+    rationale: "Product risk profile inconsistent with the documented customer risk profile."
+    tags: [conduct, financial_harm]
+  - rule_id: R-ADV-003
+    clause: ADV-3.2
+    policy_id: POL-ADV-005
+    when: {fact: sales_target_disclosed, op: is_false}
+    severity: major
+    weight: 1.1
+    rationale: "Sales target/incentive conflict not disclosed to the customer."
+    tags: [conflict_of_interest, transparency]
+  - rule_id: R-ADV-004
+    clause: ADV-4.1
+    policy_id: POL-ADV-005
+    when: {fact: advice_documented, op: is_false}
+    severity: major
+    weight: 1.0
+    rationale: "Advice given but not documented in the advice record."
+    tags: [documentation]
+  - rule_id: R-ADV-005
+    clause: ADV-5.2
+    policy_id: POL-ADV-005
+    when: {fact: commission_clawback_pct, op: ">", value: 30}
+    severity: major
+    weight: 1.0
+    rationale: "Commission clawback of {commission_clawback_pct}% applied without documented justification."
+    tags: [conflict_of_interest, remuneration]
+  - rule_id: R-ADV-006
+    clause: ADV-4.3
+    policy_id: POL-ADV-005
+    when: {fact: checkin_call_days, op: ">", value: 21}
+    severity: minor
+    weight: 0.5
+    rationale: "Post-sale check-in call attempted {checkin_call_days} calendar days after inception (limit: 21)."
+    tags: [assurance, timeliness]
+
+  # ---------------- complaints / distinct handling ----------------
+  - rule_id: R-DSH-001
+    clause: DSH-2.1
+    policy_id: POL-DSH-006
+    when: {fact: complaint_ack_days, op: ">", value: 2}
+    severity: major
+    weight: 1.0
+    rationale: "Complaint acknowledged {complaint_ack_days} business days after receipt (limit: 2)."
+    tags: [timeliness, complaints]
+  - rule_id: R-DSH-002
+    clause: DSH-3.1
+    policy_id: POL-DSH-006
+    when: {fact: complaint_response_days, op: ">", value: 14}
+    severity: major
+    weight: 1.3
+    rationale: "Substantive complaint reply issued {complaint_response_days} business days after receipt (limit: 14)."
+    # Deliberately NOT tagged `regulatory`. A 31-day reply is a conduct breach and it is reportable in
+    # aggregate returns, but it does not trigger the firm's individual incident-notification duty, and
+    # tagging it here added a 30% penalty multiplier and forced human review on cases the Conduct
+    # Review Board does not review. Reportability comes from what the conduct *is* (AML-4.x, PRV-4.x),
+    # not from how annoying the delay was.
+    tags: [timeliness, complaints, customer_outcome]
+
+  # DSH-4.2 (remediation must make the customer whole) is deliberately NOT encoded as a rule.
+  # Whether remediation was adequate needs judgement about the file — was interest owed, was distress
+  # demonstrable, was the goodwill payment explained — and none of that reduces to a threshold on an
+  # extractable fact. An earlier version of this file carried `paid_amount_usd > 0` there, which was
+  # not a breach test at all: it fired on every file where a claim had been paid, and the deterministic
+  # floor then insisted on a violation finding for it. If you cannot write the test, the honest place
+  # for the clause is the model plus a human, not a rule that pretends.
+
+# Scoring: severity band -> base penalty, then weighted by how many rules fired.
+penalty_model:
+  base_usd: {critical: 25000, major: 8000, minor: 2000, advisory: 0}
+  per_extra_finding: {critical: 12000, major: 4000, minor: 900}
+  aggravating: {customer_financial_harm: 0.35, regulatory_reportable: 0.30, repeat_pattern: 0.25,
+                vulnerable_customer: 0.30, concealment: 0.40, systemic_control_failure: 0.20}
+  mitigating: {self_reported: -0.30, prompt_remediation: -0.25, no_customer_loss: -0.20,
+               already_compensated: -0.15, cooperation: -0.10}
+  bands:
+    - {name: none,          max_usd: 0}
+    - {name: low,           max_usd: 2500}
+    - {name: moderate,      max_usd: 10000}
+    - {name: high,          max_usd: 30000}
+    - {name: severe,        max_usd: 75000}
+    - {name: referral,      max_usd: 999999999}

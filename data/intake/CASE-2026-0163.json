@@ -1,0 +1,54 @@
+{
+  "case_id": "CASE-2026-0163",
+  "status": "open_for_assessment",
+  "received_date": "2026-01-22",
+  "jurisdiction": "MY",
+  "product": "motor",
+  "channel": "online",
+  "complainant_type": "policyholder",
+  "policy_number": "MTR-MY-9987412",
+  "policy_inception": "2025-04-30",
+  "claimed_amount": {"ccy": "MYR", "amount": 41200},
+  "paid_amount": {"ccy": "MYR", "amount": 33800},
+  "referral_source": "internal QA sample",
+  "assigned_to": "compliance-intake",
+  "narrative": "Single-vehicle collision claim notified on 2 December 2025 and acknowledged on business day 1 by letter containing the claim number, the handler's direct line and the full document schedule. Complete proof of loss was received on 15 December; the coverage decision was issued 11 calendar days later and the approved settlement of MYR 33,800 left the agency 6 calendar days after approval. The part-payment was explained in an itemised calculation showing the claimed amount, the accessories sub-limit of MYR 6,000 applied to aftermarket audio equipment, the MYR 1,000 compulsory excess and the net payable. The balance of the claim was declined in a letter that cited 'Clause 9.4 — Optional Accessories (aftermarket equipment limited to the stated sub-limit)', described the invoice evidence relied on, explained why the aftermarket installation fell within the limitation, and set out the customer's right to escalate to the Ombudsman for Financial Services within six months. Sub-limits were respected and the settlement authority was recorded in the claims system with the approver's ID. The customer complained on 12 January 2026 that the sub-limit 'was never mentioned'; the file contains the Key Facts Statement showing the accessories sub-limit, an electronic acceptance record for the schedule, and a pre-sale chat transcript in which the sub-limit was stated twice. The complaint was acknowledged on business day 1 and answered substantively on business day 8 with findings on each allegation, the calculation, and the escalation route. A goodwill payment of MYR 400 was offered for the customer's time and is recorded as goodwill, not as an admission.",
+  "allegations": [
+    "accessories sub-limit was not disclosed at sale",
+    "claim underpaid",
+    "decline letter not explained",
+    "complaint not handled properly"
+  ],
+  "system_facts": {
+    "ack_days": 1,
+    "decision_days": 11,
+    "payment_days": 6,
+    "exclusion_cited_in_denial": true,
+    "sublimit_ignored": false,
+    "complaint_ack_days": 1,
+    "complaint_response_days": 8,
+    "claimed_amount_usd": 9064,
+    "paid_amount_usd": 7436,
+    "subrogation_assessment_done": true
+  },
+  "documents_on_file": [
+    "ack_letter",
+    "proof_of_loss",
+    "itemised_calculation",
+    "decline_letter",
+    "key_facts_statement",
+    "eacceptance_log",
+    "presale_chat_transcript",
+    "authority_log",
+    "complaint_record",
+    "final_response_letter",
+    "goodwill_approval"
+  ],
+  "customer_context": {
+    "age": 39,
+    "vulnerability_indicators": [],
+    "prior_complaints": 1,
+    "premium_status": "current"
+  },
+  "assessor_notes": "Sampled as a 'part-pay + complaint' file because that combination is the agency's most common source of upheld findings. The expected outcome here may well be no breach — resist inventing one."
+}

@@ -1,0 +1,13 @@
+# Core runtime (all three are already common; the project degrades gracefully without numpy)
+pydantic>=2.5
+PyYAML>=6.0
+numpy>=1.26
+
+# Dev / test
+pytest>=8.0
+pytest-cov>=5.0
+ruff>=0.6
+
+# Optional — the LLM clients speak plain HTTPS via urllib, so no SDK is required.
+# Only needed if you want the notebook extras.
+# matplotlib>=3.8

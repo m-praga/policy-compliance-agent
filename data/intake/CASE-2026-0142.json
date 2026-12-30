@@ -1,0 +1,49 @@
+{
+  "case_id": "CASE-2026-0142",
+  "status": "open_for_assessment",
+  "received_date": "2026-01-12",
+  "jurisdiction": "SG",
+  "product": "health",
+  "channel": "agent",
+  "complainant_type": "policyholder",
+  "policy_number": "HLT-SG-8830177",
+  "policy_inception": "2025-06-18",
+  "claimed_amount": {"ccy": "SGD", "amount": 54300},
+  "paid_amount": {"ccy": "SGD", "amount": 0},
+  "referral_source": "MAS complaint referral",
+  "assigned_to": "compliance-intake",
+  "narrative": "Policyholder underwent a laparoscopic hernia repair with mesh in August 2025 and submitted a claim of SGD 54,300. The claim was notified on 4 August and acknowledged 7 business days after receipt by an automated message that contained the claim number but not the document schedule. A coverage decision was issued 38 calendar days after complete proof of loss; the file shows three consecutive 'pending medical board' notes with no revised date. The claim was declined by a letter that reads in full: 'After review, your claim is not payable under the General Exclusions of your policy. We regret we are unable to admit liability.' No clause number or title was cited, the clinical evidence the agency relied on was not described, and the ombudsman escalation route and time limit were not mentioned. The welcome pack contains an exclusion notice referring only to 'ICD-11 DB01 and related conditions' with no plain-language description and there is no electronic acceptance record for that notice. Claims screening evidence for the treating specialist's panel invoice is absent. The policy was underwritten with a 24-month moratorium but the file contains no evidence the moratorium basis was notified.",
+  "allegations": [
+    "acknowledgement of the claim was late",
+    "coverage decision unreasonably late with no revised date given",
+    "decline letter did not cite the clause relied on or explain the reasoning",
+    "exclusion was applied but never properly notified in plain language",
+    "the customer was left unable to challenge the decision"
+  ],
+  "system_facts": {
+    "ack_days": 7,
+    "decision_days": 38,
+    "payment_days": null,
+    "exclusion_cited_in_denial": false,
+    "preexisting_excluded_without_notice": null,
+    "claimed_amount_usd": null,
+    "sanction_screen_done": null
+  },
+  "documents_on_file": [
+    "portal_log",
+    "ack_auto_message",
+    "proof_of_loss",
+    "medical_board_notes",
+    "decline_letter",
+    "welcome_pack",
+    "exclusion_notice_scan",
+    "uw_referral_note"
+  ],
+  "customer_context": {
+    "age": 57,
+    "vulnerability_indicators": ["scheduled repeat surgery pending", "requires interpreter for English documents"],
+    "prior_complaints": 0,
+    "premium_status": "current"
+  },
+  "assessor_notes": "Intake note: system_facts fields left null where the case-management extract is incomplete — confirm from the documents on file."
+}

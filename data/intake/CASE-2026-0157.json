@@ -1,0 +1,59 @@
+{
+  "case_id": "CASE-2026-0157",
+  "status": "open_for_assessment",
+  "received_date": "2026-01-19",
+  "jurisdiction": "SG",
+  "product": "investment-linked",
+  "channel": "IFA",
+  "complainant_type": "family_member",
+  "policy_number": "ILP-SG-2201994",
+  "policy_inception": "2025-09-02",
+  "claimed_amount": {"ccy": "USD", "amount": 78000},
+  "paid_amount": {"ccy": "USD", "amount": 0},
+  "referral_source": "whistleblowing hotline + branch escalation",
+  "assigned_to": "compliance-intake",
+  "narrative": "A 74-year-old retired port supervisor applied for a USD 78,000 single-premium investment-linked contract with a five-year surrender charge schedule and a 6-month initial charge front-load. The premium arrived as four transfers of just under USD 20,000 each from three accounts held by two unrelated individuals over six business days; the customer's declared annual income is SGD 28,800 and the file contains no source-of-funds or source-of-wealth documentation. No fact-find record exists and the risk profile scoring sheet is dated 4 minutes before the recommendation note and records 'aggressive (risk rating 5)' although the customer's earlier 2023 file records 'conservative' with a stated need for liquidity within 2 years for medical treatment. The adviser is on a quarterly tripwire that forfeits all variable pay below 90% of target and no written disclosure of the target was given to the customer. The customer attended the branch with a neighbour's son who answered most questions on the customer's behalf; staff did not speak to the customer privately and no vulnerability flag was raised. A surrender was requested 6 weeks later with the proceeds to be paid to a third-party account in the same name as one of the remitters; the payment instruction has no written rationale and no manager approval, and screening evidence for the remitters shows a clear result but no list version, date or operator ID. The free-look period printed on the schedule is 10 days.",
+  "allegations": [
+    "premium structuring by third-party remitters was not escalated and no STR was filed",
+    "no source of funds or source of wealth documented for a premium above the threshold",
+    "no suitability fact-find and risk profile inconsistent with the customer's needs and prior profile",
+    "sales target / tripwire incentive not disclosed",
+    "possible third-party coercion of an elderly customer, no vulnerability flag, no private conversation",
+    "third-party surrender payment without rationale or approval",
+    "free-look period shorter than the minimum",
+    "sanctions screening evidence not retained in usable form"
+  ],
+  "system_facts": {
+    "suitability_form_on_file": false,
+    "risk_profile_mismatch": true,
+    "sales_target_disclosed": false,
+    "third_party_payer_declared": false,
+    "source_of_funds_evidenced": false,
+    "kyc_documents_complete": null,
+    "sanction_screen_done": null,
+    "str_filed": null,
+    "free_look_days_offered": 10,
+    "claimed_amount_usd": null,
+    "advice_documented": null
+  },
+  "documents_on_file": [
+    "proposal_form",
+    "risk_profile_sheet",
+    "recommendation_note",
+    "remittance_advices_x4",
+    "surrender_request",
+    "payment_instruction",
+    "screening_report",
+    "schedule",
+    "branch_visit_note",
+    "crm_timeline",
+    "incentive_scheme_2025"
+  ],
+  "customer_context": {
+    "age": 74,
+    "vulnerability_indicators": ["advanced age", "medical treatment planned within 2 years", "assisted by a third party at every appointment", "declared income far below premium size"],
+    "prior_complaints": 0,
+    "premium_status": "paid in full"
+  },
+  "assessor_notes": "Whistleblower alleges the adviser 'knew the money was not his'. Treat tipping-off risk seriously: no contact with the customer or the adviser about the referral pending Financial Crime clearance."
+}
