@@ -19,3 +19,12 @@ venv/
 # local scratch / reports you regenerate
 out/
 *.log
+
+# editor and tool caches (the repo's original Python .gitignore template covered these; worth keeping)
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+.idea/
+.vscode/
+.ipynb_checkpoints/
